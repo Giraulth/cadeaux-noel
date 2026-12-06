@@ -12,6 +12,7 @@
 <header>
   <h1>🎄 Cadeaux de Noël</h1>
   <p class="sub">Qui offre à qui ? Pas de liste de cadeaux ici, la surprise reste entière 🤫</p>
+  <p id="status" class="status"></p>
 </header>
 
 <main>
@@ -66,10 +67,10 @@
 
   <section class="card">
     <h2>🔗 Partager avec la famille</h2>
-    <p class="hint">Tout est enregistré dans ce navigateur et dans l'adresse de la page. Pour partager la liste à jour, copie le lien et envoie-le sur le groupe de la famille.</p>
+    <p class="hint" id="share-hint"></p>
     <div class="row">
       <button id="share" class="big">Copier le lien</button>
-      <button id="reset" class="danger">Tout effacer</button>
+      <button id="reset" class="danger">Effacer les cadeaux</button>
     </div>
     <input id="share-url" type="text" readonly hidden>
     <p id="share-msg" class="ok"></p>
