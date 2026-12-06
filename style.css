@@ -11,7 +11,7 @@
   --line: #ece6da;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); }
 
 body {
@@ -26,7 +26,7 @@ header { text-align: center; color: #fff; padding: 2.5rem 1rem 1rem; position: r
 header h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0; letter-spacing: .5px; }
 .sub { opacity: .85; margin: .5rem 0 0; }
 
-main { max-width: 720px; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; position: relative; z-index: 1; }
+main { max-width: 720px; margin: 0 auto; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; position: relative; z-index: 1; }
 
 .card {
   background: var(--card);
@@ -127,22 +127,39 @@ dialog p { margin: 0 0 1rem; font-weight: 600; }
 .status.error { background: rgba(230,80,60,.35); }
 
 /* Tableau à double entrée */
-.matrix-wrap { overflow-x: auto; margin: 0 -.4rem; padding: 0 .4rem; }
-#matrix { width: auto; min-width: 100%; border-collapse: separate; border-spacing: 3px; }
-#matrix th, #matrix td { border: none; padding: .35rem; text-align: center; vertical-align: middle; text-transform: none; letter-spacing: 0; }
-#matrix th.col { vertical-align: bottom; height: 6.5rem; color: var(--text); font-size: .9rem; }
-#matrix th.col span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; }
-#matrix th.col.total, #matrix td.total { color: var(--muted); font-size: .85rem; }
-#matrix th.corner { vertical-align: bottom; text-align: left; font-size: .7rem; color: var(--muted); white-space: nowrap; }
-#matrix th.corner span { display: block; }
-#matrix th.row { text-align: left; color: var(--text); font-size: .95rem; white-space: nowrap; position: sticky; left: 0; background: var(--card); padding-right: .7rem; z-index: 1; }
-#matrix td { min-width: 2.3rem; height: 2.3rem; background: #f6f2ea; border-radius: 8px; }
-#matrix td.self { background: repeating-linear-gradient(45deg, #eee8dc, #eee8dc 4px, #f6f2ea 4px, #f6f2ea 8px); }
-#matrix td.gift { background: var(--green-light); font-size: 1.05rem; }
-#matrix td.total { background: none; }
-#matrix tbody tr:hover th.row, #matrix tbody tr:hover td.total { color: var(--red); }
-#matrix tfoot th, #matrix tfoot td { padding-top: .6rem; }
-#matrix tfoot td { background: none; font-size: .95rem; }
-#matrix tfoot td small { display: block; font-size: .7rem; color: var(--muted); }
-#matrix td.none { color: var(--red); }
+.matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#matrix { width: auto; margin: 0 auto; border-collapse: separate; border-spacing: 3px; }
+#matrix th, #matrix td { border: none; padding: 0; text-align: center; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+#matrix th.corner { font-size: .7rem; color: var(--muted); font-weight: 600; text-align: left; padding-right: .4rem; white-space: nowrap; }
+#matrix th.col { padding-bottom: .2rem; }
+#matrix th.total, #matrix td.total { font-size: .75rem; color: var(--muted); font-weight: 600; padding: 0 .3rem; }
+#matrix th.row { text-align: left; white-space: nowrap; padding-right: .5rem; font-size: .9rem; color: var(--text); text-transform: none; letter-spacing: 0; }
+#matrix th.row .full { margin-left: .45rem; font-weight: 600; vertical-align: middle; }
+#matrix tfoot th.row { font-size: .75rem; color: var(--muted); padding-top: .3rem; }
+#matrix td { width: 2.4rem; height: 2.4rem; background: #f4efe5; border-radius: 8px; font-size: 1.05rem; }
+#matrix td.self { background: repeating-linear-gradient(45deg, #ebe4d6, #ebe4d6 3px, #f4efe5 3px, #f4efe5 7px); }
+#matrix td.gift { background: var(--green-light); box-shadow: inset 0 0 0 2px #bfe0cb; }
+#matrix td.total, #matrix tfoot td { background: none; }
+#matrix tfoot td { height: auto; padding-top: .3rem; font-size: .95rem; }
+.ini {
+  display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding: 0 .3rem; border-radius: 999px;
+  background: var(--c); color: #fff; font-size: .78rem; font-weight: 700; letter-spacing: .3px; vertical-align: middle;
+}
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .85rem; color: var(--muted); margin: .8rem 0 0; }
+#ini-legend { gap: .4rem .9rem; color: var(--text); }
+#ini-legend .ini { min-width: 1.6rem; height: 1.6rem; font-size: .7rem; }
+
+/* Téléphone */
+@media (max-width: 520px) {
+  header { padding: 1.6rem 1rem .5rem; }
+  main { padding: .6rem; gap: .75rem; }
+  .card { padding: 1rem .9rem 1.1rem; border-radius: 14px; }
+  h2 { font-size: 1.08rem; }
+  .pick label { padding: .45rem .8rem; }
+  #add-gift button.big, #share { width: 100%; }
+  #matrix { border-spacing: 2px; }
+  #matrix th.row .full { display: none; }
+  #matrix td { width: 2rem; height: 2rem; font-size: .9rem; border-radius: 6px; }
+  .ini { min-width: 1.7rem; height: 1.7rem; font-size: .7rem; padding: 0 .2rem; }
+  #matrix th.corner { font-size: .6rem; }
+}

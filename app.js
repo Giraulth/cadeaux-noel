@@ -26,6 +26,31 @@
   const list = (names) =>
     names.length <= 1 ? names.join('') : names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1];
 
+  const COLORS = ['#c0392b', '#1e6b45', '#d4881a', '#2c5f8a', '#8e3b78', '#3d8b7a', '#a0522d', '#5b6b2f'];
+
+  // Initiales courtes et uniques : « P » ; si deux prénoms commencent pareil : « Pa » / « Pi »…
+  function initials(people) {
+    const out = {};
+    const taken = new Set();
+    const firstCount = {};
+    const norm = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z]/g, '') || n;
+    people.forEach((p) => { const f = norm(p.name)[0].toUpperCase(); firstCount[f] = (firstCount[f] || 0) + 1; });
+    people.forEach((p, i) => {
+      const n = norm(p.name);
+      const f = n[0].toUpperCase();
+      const cands = firstCount[f] === 1 ? [f] : [];
+      const rest = n.slice(1).toLowerCase();
+      if (rest[0]) cands.push(f + rest[0]);
+      if (rest.length) cands.push(f + rest[rest.length - 1]);
+      for (const c of rest) cands.push(f + c);
+      cands.push(n.slice(0, 3), f + (i + 1));
+      const pick = cands.find((c) => !taken.has(c));
+      taken.add(pick);
+      out[p.id] = pick;
+    });
+    return out;
+  }
+
   // Écrit `value` à l'emplacement "a/b/c" de l'arbre (null = supprimer)
   function setPath(path, value) {
     const keys = path.split('/').filter(Boolean);
@@ -135,13 +160,16 @@
     });
     $('#gifts').innerHTML = rows.join('') || '<li class="empty" style="border:none">Aucun cadeau pour l\'instant.</li>';
 
-    // Tableau à double entrée : lignes = qui offre, colonnes = qui reçoit
+    // Tableau à double entrée : lignes = qui offre, colonnes = qui reçoit (avec initiales)
+    const ini = initials(people);
+    const badge = (p) => `<span class="ini" style="--c:${COLORS[people.indexOf(p) % COLORS.length]}" title="${esc(p.name)}">${esc(ini[p.id])}</span>`;
     if (!people.length) {
       $('#matrix').innerHTML = '<tbody><tr><td class="empty">Ajoute la famille pour voir le tableau.</td></tr></tbody>';
+      $('#ini-legend').innerHTML = '';
     } else {
-      const head = '<thead><tr><th class="corner"><span>offre ↓</span><span>reçoit →</span></th>' +
-        people.map((p) => `<th class="col"><span>${esc(p.name)}</span></th>`).join('') +
-        '<th class="col total"><span>Total offert</span></th></tr></thead>';
+      const head = '<thead><tr><th class="corner">De ↓ À →</th>' +
+        people.map((p) => `<th class="col">${badge(p)}</th>`).join('') +
+        '<th class="col total" title="Nombre de cadeaux offerts">Total</th></tr></thead>';
       const body = people.map((giver) => {
         let count = 0;
         const cells = people.map((rec) => {
@@ -149,16 +177,17 @@
           const gs = gifts.filter((g) => g.to === rec.id && g.from.includes(giver.id));
           if (!gs.length) return '<td></td>';
           count += gs.length;
-          const title = gs.map((g) => (g.from.length > 1 ? 'Commun : ' + list(g.from.map(nameOf)) : 'Perso') + ' → ' + nameOf(g.to)).join('\n');
+          const title = gs.map((g) => (g.from.length > 1 ? 'Commun : ' + list(g.from.map(nameOf)) : giver.name) + ' → ' + nameOf(g.to)).join('\n');
           return `<td class="gift" title="${esc(title)}">${gs.map((g) => (g.from.length > 1 ? '🤝' : '🎁')).join('')}</td>`;
         }).join('');
-        return `<tr><th class="row">${esc(giver.name)}</th>${cells}<td class="total">${count || '—'}</td></tr>`;
+        return `<tr><th class="row">${badge(giver)}<span class="full">${esc(giver.name)}</span></th>${cells}<td class="total">${count || '–'}</td></tr>`;
       }).join('');
-      const foot = '<tfoot><tr><th class="row">Reçoit ?</th>' + people.map((rec) => {
+      const foot = '<tfoot><tr><th class="row">Reçoit</th>' + people.map((rec) => {
         const n = gifts.filter((g) => g.to === rec.id).length;
-        return n ? `<td class="ok-cell">✅<small>${n}</small></td>` : '<td class="none">❌</td>';
+        return n ? '<td class="ok-cell">✅</td>' : '<td class="none">❌</td>';
       }).join('') + '<td></td></tr></tfoot>';
       $('#matrix').innerHTML = head + '<tbody>' + body + '</tbody>' + foot;
+      $('#ini-legend').innerHTML = people.map((p) => `<span>${badge(p)} ${esc(p.name)}</span>`).join('');
     }
 
     const covered = people.filter((p) => gifts.some((g) => g.to === p.id));
