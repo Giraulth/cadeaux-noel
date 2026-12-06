@@ -71,9 +71,20 @@
       <button id="share" class="big">Copier le lien</button>
       <button id="reset" class="danger">Tout effacer</button>
     </div>
+    <input id="share-url" type="text" readonly hidden>
     <p id="share-msg" class="ok"></p>
   </section>
 </main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <p id="dlg-msg"></p>
+    <div class="row">
+      <button value="ok" id="dlg-ok" class="big">Oui</button>
+      <button value="cancel" id="dlg-cancel" class="danger">Annuler</button>
+    </div>
+  </form>
+</dialog>
 
 <footer>Joyeux Noël ✨</footer>
 

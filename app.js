@@ -29,8 +29,19 @@
   }
 
   function save() {
-    localStorage.setItem(STORE, JSON.stringify(state));
-    history.replaceState(null, '', '#d=' + encode(state));
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+    try { history.replaceState(null, '', '#d=' + encode(state)); } catch (e) {}
+  }
+  const shareUrl = () => location.href.split('#')[0] + '#d=' + encode(state);
+
+  // Petite fenêtre de confirmation intégrée à la page
+  function ask(msg, okLabel = 'Oui', cancel = true) {
+    const d = $('#dlg');
+    $('#dlg-msg').textContent = msg;
+    $('#dlg-ok').textContent = okLabel;
+    $('#dlg-cancel').hidden = !cancel;
+    d.showModal();
+    return new Promise((res) => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
   }
 
   const nameOf = (id) => (state.people.find((p) => p.id === id) || {}).name || '?';
@@ -124,7 +135,7 @@
     const name = $('#person-name').value.trim();
     if (!name) return;
     if (state.people.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
-      alert(`${name} est déjà dans la liste !`); return;
+      ask(`${name} est déjà dans la liste !`, 'OK', false); return;
     }
     state.people.push({ id: uid(), name });
     $('#person-name').value = '';
@@ -149,13 +160,13 @@
     save(); render();
   });
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const pid = e.target.dataset.delPerson;
     const gid = e.target.dataset.delGift;
     if (pid) {
       const name = nameOf(pid);
       const n = state.gifts.filter((g) => g.to === pid || g.from.includes(pid)).length;
-      if (!confirm(`Retirer ${name} de la famille ?` + (n ? `\nSes cadeaux seront mis à jour (${n} concerné${n > 1 ? 's' : ''}).` : ''))) return;
+      if (!(await ask(`Retirer ${name} de la famille ?` + (n ? ` Ses cadeaux seront mis à jour (${n} concerné${n > 1 ? 's' : ''}).` : ''), 'Retirer'))) return;
       state.people = state.people.filter((p) => p.id !== pid);
       // retire la personne des cadeaux communs, supprime les cadeaux qui n'ont plus de sens
       state.gifts = state.gifts
@@ -178,17 +189,21 @@
   $('#share').addEventListener('click', async () => {
     save();
     const msg = $('#share-msg');
+    const url = shareUrl();
+    $('#share-url').value = url;
+    $('#share-url').hidden = false;
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(url);
       msg.textContent = '✅ Lien copié ! Colle-le dans le groupe de la famille.';
     } catch (e) {
-      prompt('Copie ce lien :', location.href);
+      $('#share-url').select();
+      msg.textContent = 'Copie le lien ci-dessus 👆';
     }
-    setTimeout(() => (msg.textContent = ''), 4000);
+    setTimeout(() => (msg.textContent = ''), 5000);
   });
 
-  $('#reset').addEventListener('click', () => {
-    if (!confirm('Tout effacer (famille et cadeaux) ?')) return;
+  $('#reset').addEventListener('click', async () => {
+    if (!(await ask('Tout effacer (famille et cadeaux) ?', 'Tout effacer'))) return;
     state = { people: [], gifts: [] };
     localStorage.removeItem(ME_STORE);
     save(); render();
