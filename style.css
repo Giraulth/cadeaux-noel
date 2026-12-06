@@ -127,3 +127,26 @@ dialog p { margin: 0 0 1rem; font-weight: 600; }
 .status { display: inline-block; margin: .8rem 0 0; font-size: .85rem; padding: .25rem .8rem; border-radius: 999px; background: rgba(255,255,255,.12); }
 .status.live { background: rgba(80,200,120,.25); }
 .status.error { background: rgba(230,80,60,.35); }
+
+/* Tableau à double entrée */
+.matrix-wrap { overflow-x: auto; margin: 0 -.4rem; padding: 0 .4rem; }
+#matrix { width: auto; min-width: 100%; border-collapse: separate; border-spacing: 3px; }
+#matrix th, #matrix td { border: none; padding: .35rem; text-align: center; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+#matrix th.col { vertical-align: bottom; height: 6.5rem; color: var(--text); font-size: .9rem; }
+#matrix th.col span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; }
+#matrix th.col.me { color: var(--red); }
+#matrix th.col.total, #matrix td.total { color: var(--muted); font-size: .85rem; }
+#matrix th.corner { vertical-align: bottom; text-align: left; font-size: .7rem; color: var(--muted); white-space: nowrap; }
+#matrix th.corner span { display: block; }
+#matrix th.row { text-align: left; color: var(--text); font-size: .95rem; white-space: nowrap; position: sticky; left: 0; background: var(--card); padding-right: .7rem; z-index: 1; }
+#matrix td { min-width: 2.3rem; height: 2.3rem; background: #f6f2ea; border-radius: 8px; }
+#matrix td.self { background: repeating-linear-gradient(45deg, #eee8dc, #eee8dc 4px, #f6f2ea 4px, #f6f2ea 8px); }
+#matrix td.gift { background: var(--green-light); font-size: 1.05rem; }
+#matrix td.hidden { background: #efe9f5; color: #a99bbb; }
+#matrix td.total { background: none; }
+#matrix tbody tr:hover th.row, #matrix tbody tr:hover td.total { color: var(--red); }
+#matrix tfoot th, #matrix tfoot td { padding-top: .6rem; }
+#matrix tfoot td { background: none; font-size: .95rem; }
+#matrix tfoot td small { display: block; font-size: .7rem; color: var(--muted); }
+#matrix td.none { color: var(--red); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .85rem; color: var(--muted); margin: .8rem 0 0; }

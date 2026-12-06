@@ -148,18 +148,32 @@
     if (hiddenForMe) rows.push(`<li class="secret">🎁 ${hiddenForMe} cadeau${hiddenForMe > 1 ? 'x' : ''} pour toi… mais c'est une surprise !</li>`);
     $('#gifts').innerHTML = rows.join('') || '<li class="empty" style="border:none">Aucun cadeau pour l\'instant.</li>';
 
-    $('#recap tbody').innerHTML = people.map((p) => {
-      const received = gifts.filter((g) => g.to === p.id);
-      const given = gifts.filter((g) => g.from.includes(p.id) && !(me && g.to === me));
-      let recCell;
-      if (!received.length) recCell = '<td class="none">❌ Rien</td>';
-      else if (p.id === me) recCell = `<td>✅ ${received.length} 🤫</td>`;
-      else recCell = `<td>✅ ${received.length} <span class="muted">(de ${esc(list([...new Set(received.flatMap((g) => g.from))].map(nameOf)))})</span></td>`;
-      const givCell = given.length
-        ? `<td>${esc(list(given.map((g) => nameOf(g.to) + (g.from.length > 1 ? ' (commun)' : ''))))}</td>`
-        : '<td class="muted">—</td>';
-      return `<tr><td><strong>${esc(p.name)}</strong></td>${recCell}${givCell}</tr>`;
-    }).join('') || '<tr><td colspan="3" class="empty">—</td></tr>';
+    // Tableau à double entrée : lignes = qui offre, colonnes = qui reçoit
+    if (!people.length) {
+      $('#matrix').innerHTML = '<tbody><tr><td class="empty">Ajoute la famille pour voir le tableau.</td></tr></tbody>';
+    } else {
+      const head = '<thead><tr><th class="corner"><span>offre ↓</span><span>reçoit →</span></th>' +
+        people.map((p) => `<th class="col${p.id === me ? ' me' : ''}"><span>${esc(p.name)}${p.id === me ? ' 🤫' : ''}</span></th>`).join('') +
+        (me ? '' : '<th class="col total"><span>Total offert</span></th>') + '</tr></thead>';
+      const body = people.map((giver) => {
+        let count = 0;
+        const cells = people.map((rec) => {
+          if (giver.id === rec.id) return '<td class="self"></td>';
+          if (me && rec.id === me) return '<td class="hidden">·</td>';
+          const gs = gifts.filter((g) => g.to === rec.id && g.from.includes(giver.id));
+          if (!gs.length) return '<td></td>';
+          count += gs.length;
+          const title = gs.map((g) => (g.from.length > 1 ? 'Commun : ' + list(g.from.map(nameOf)) : 'Perso') + ' → ' + nameOf(g.to)).join('\n');
+          return `<td class="gift" title="${esc(title)}">${gs.map((g) => (g.from.length > 1 ? '🤝' : '🎁')).join('')}</td>`;
+        }).join('');
+        return `<tr><th class="row">${esc(giver.name)}</th>${cells}${me ? '' : `<td class="total">${count || '—'}</td>`}</tr>`;
+      }).join('');
+      const foot = '<tfoot><tr><th class="row">Reçoit ?</th>' + people.map((rec) => {
+        const n = gifts.filter((g) => g.to === rec.id).length;
+        return n ? `<td class="ok-cell">✅${rec.id === me ? '' : '<small>' + n + '</small>'}</td>` : '<td class="none">❌</td>';
+      }).join('') + (me ? '' : '<td></td>') + '</tr></tfoot>';
+      $('#matrix').innerHTML = head + '<tbody>' + body + '</tbody>' + foot;
+    }
 
     const covered = people.filter((p) => gifts.some((g) => g.to === p.id));
     const missing = people.filter((p) => !covered.includes(p));
