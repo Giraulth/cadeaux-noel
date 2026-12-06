@@ -84,16 +84,6 @@ button.danger:hover { background: #fbeceb; }
 .ok { color: var(--green); min-height: 1.2em; margin: .6rem 0 0; font-weight: 600; }
 .hint { color: var(--muted); font-size: .92rem; margin: 0 0 .8rem; }
 
-.progress-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.progress-head h2 { margin-bottom: .6rem; }
-#progress-label { font-weight: 700; color: var(--green); margin-bottom: .6rem; }
-.bar { height: 14px; background: var(--line); border-radius: 999px; overflow: hidden; }
-#progress-bar {
-  height: 100%; width: 0; border-radius: 999px; transition: width .4s;
-  background: repeating-linear-gradient(45deg, var(--red), var(--red) 10px, #fff 10px, #fff 14px, var(--green) 14px, var(--green) 24px, #fff 24px, #fff 28px);
-}
-.missing { margin: .8rem 0 0; }
-.missing.all-good { color: var(--green); font-weight: 600; }
 
 
 .gifts { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }

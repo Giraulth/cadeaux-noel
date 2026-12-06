@@ -190,14 +190,6 @@
       $('#ini-legend').innerHTML = people.map((p) => `<span>${badge(p)} ${esc(p.name)}</span>`).join('');
     }
 
-    const covered = people.filter((p) => gifts.some((g) => g.to === p.id));
-    const missing = people.filter((p) => !covered.includes(p));
-    $('#progress-label').textContent = `${covered.length} / ${people.length}`;
-    $('#progress-bar').style.width = people.length ? (100 * covered.length / people.length) + '%' : '0';
-    const m = $('#missing');
-    if (!people.length) { m.textContent = 'Commence par ajouter la famille.'; m.className = 'missing'; }
-    else if (missing.length) { m.textContent = `Pas encore de cadeau pour : ${list(missing.map((p) => p.name))}`; m.className = 'missing'; }
-    else { m.textContent = '🎉 Tout le monde a au moins un cadeau !'; m.className = 'missing all-good'; }
   }
 
   // On ne peut pas s'offrir un cadeau à soi-même
