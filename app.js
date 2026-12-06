@@ -4,7 +4,6 @@
   const DB_URL = 'https://xmas-family-default-rtdb.europe-west1.firebasedatabase.app';
 
   const STORE = 'cadeaux-noel-v2';
-  const ME_STORE = 'cadeaux-noel-me';
   const ROOT = 'noel';
 
   // Données : { people: {id: {name, t}}, gifts: {id: {from: [ids], to: id, t}} }
@@ -112,7 +111,6 @@
 
   // --- Rendu ---
   function render() {
-    const me = localStorage.getItem(ME_STORE) || '';
     const { people, gifts } = view();
     const nameOf = (id) => (people.find((p) => p.id === id) || {}).name || '?';
 
@@ -130,22 +128,11 @@
       || '<span class="empty">Personne pour l\'instant</span>';
     syncPickers();
 
-    $('#me').innerHTML = '<option value="">— personne —</option>' +
-      people.map((p) => `<option value="${esc(p.id)}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-    $('#me-hint').textContent = me && people.some((p) => p.id === me)
-      ? `Mode surprise : les cadeaux pour ${nameOf(me)} sont cachés 🙈`
-      : 'Choisis ton prénom pour cacher qui t\'offre quelque chose 🙈';
-
-    let hiddenForMe = 0;
-    const rows = gifts.filter((g) => {
-      if (me && g.to === me) { hiddenForMe++; return false; }
-      return true;
-    }).map((g) => {
+    const rows = gifts.map((g) => {
       const commun = g.from.length > 1 ? '<span class="tag">commun</span>' : '';
       return `<li><span class="txt"><strong>${esc(list(g.from.map(nameOf)))}</strong><span class="arrow">→</span><strong>${esc(nameOf(g.to))}</strong>${commun}</span>
         <button class="x" data-del-gift="${esc(g.id)}" title="Supprimer">×</button></li>`;
     });
-    if (hiddenForMe) rows.push(`<li class="secret">🎁 ${hiddenForMe} cadeau${hiddenForMe > 1 ? 'x' : ''} pour toi… mais c'est une surprise !</li>`);
     $('#gifts').innerHTML = rows.join('') || '<li class="empty" style="border:none">Aucun cadeau pour l\'instant.</li>';
 
     // Tableau à double entrée : lignes = qui offre, colonnes = qui reçoit
@@ -153,25 +140,24 @@
       $('#matrix').innerHTML = '<tbody><tr><td class="empty">Ajoute la famille pour voir le tableau.</td></tr></tbody>';
     } else {
       const head = '<thead><tr><th class="corner"><span>offre ↓</span><span>reçoit →</span></th>' +
-        people.map((p) => `<th class="col${p.id === me ? ' me' : ''}"><span>${esc(p.name)}${p.id === me ? ' 🤫' : ''}</span></th>`).join('') +
-        (me ? '' : '<th class="col total"><span>Total offert</span></th>') + '</tr></thead>';
+        people.map((p) => `<th class="col"><span>${esc(p.name)}</span></th>`).join('') +
+        '<th class="col total"><span>Total offert</span></th></tr></thead>';
       const body = people.map((giver) => {
         let count = 0;
         const cells = people.map((rec) => {
           if (giver.id === rec.id) return '<td class="self"></td>';
-          if (me && rec.id === me) return '<td class="hidden">·</td>';
           const gs = gifts.filter((g) => g.to === rec.id && g.from.includes(giver.id));
           if (!gs.length) return '<td></td>';
           count += gs.length;
           const title = gs.map((g) => (g.from.length > 1 ? 'Commun : ' + list(g.from.map(nameOf)) : 'Perso') + ' → ' + nameOf(g.to)).join('\n');
           return `<td class="gift" title="${esc(title)}">${gs.map((g) => (g.from.length > 1 ? '🤝' : '🎁')).join('')}</td>`;
         }).join('');
-        return `<tr><th class="row">${esc(giver.name)}</th>${cells}${me ? '' : `<td class="total">${count || '—'}</td>`}</tr>`;
+        return `<tr><th class="row">${esc(giver.name)}</th>${cells}<td class="total">${count || '—'}</td></tr>`;
       }).join('');
       const foot = '<tfoot><tr><th class="row">Reçoit ?</th>' + people.map((rec) => {
         const n = gifts.filter((g) => g.to === rec.id).length;
-        return n ? `<td class="ok-cell">✅${rec.id === me ? '' : '<small>' + n + '</small>'}</td>` : '<td class="none">❌</td>';
-      }).join('') + (me ? '' : '<td></td>') + '</tr></tfoot>';
+        return n ? `<td class="ok-cell">✅<small>${n}</small></td>` : '<td class="none">❌</td>';
+      }).join('') + '<td></td></tr></tfoot>';
       $('#matrix').innerHTML = head + '<tbody>' + body + '</tbody>' + foot;
     }
 
@@ -243,16 +229,10 @@
         const rest = g.from.filter((f) => f !== pid);
         updates[`gifts/${g.id}`] = g.to === pid || !rest.length ? null : { from: rest, to: g.to, t: g.t };
       });
-      if (localStorage.getItem(ME_STORE) === pid) localStorage.removeItem(ME_STORE);
       write(updates);
     } else if (gid) {
       write({ [`gifts/${gid}`]: null });
     }
-  });
-
-  $('#me').addEventListener('change', (e) => {
-    localStorage.setItem(ME_STORE, e.target.value);
-    render();
   });
 
   $('#share').addEventListener('click', async () => {

@@ -95,7 +95,6 @@ button.danger:hover { background: #fbeceb; }
 .missing { margin: .8rem 0 0; }
 .missing.all-good { color: var(--green); font-weight: 600; }
 
-.me { font-weight: 600; display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; }
 
 .gifts { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .gifts li {
@@ -105,7 +104,6 @@ button.danger:hover { background: #fbeceb; }
 .gifts .txt { flex: 1; }
 .gifts .arrow { color: var(--gold); font-weight: 700; margin: 0 .3rem; }
 .gifts .tag { font-size: .75rem; background: #fdf3dc; color: #8a6510; padding: .1rem .5rem; border-radius: 999px; margin-left: .4rem; }
-.gifts li.secret { justify-content: center; color: var(--muted); font-style: italic; background: repeating-linear-gradient(45deg, #fff, #fff 8px, #faf6ee 8px, #faf6ee 16px); }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -134,7 +132,6 @@ dialog p { margin: 0 0 1rem; font-weight: 600; }
 #matrix th, #matrix td { border: none; padding: .35rem; text-align: center; vertical-align: middle; text-transform: none; letter-spacing: 0; }
 #matrix th.col { vertical-align: bottom; height: 6.5rem; color: var(--text); font-size: .9rem; }
 #matrix th.col span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; }
-#matrix th.col.me { color: var(--red); }
 #matrix th.col.total, #matrix td.total { color: var(--muted); font-size: .85rem; }
 #matrix th.corner { vertical-align: bottom; text-align: left; font-size: .7rem; color: var(--muted); white-space: nowrap; }
 #matrix th.corner span { display: block; }
@@ -142,7 +139,6 @@ dialog p { margin: 0 0 1rem; font-weight: 600; }
 #matrix td { min-width: 2.3rem; height: 2.3rem; background: #f6f2ea; border-radius: 8px; }
 #matrix td.self { background: repeating-linear-gradient(45deg, #eee8dc, #eee8dc 4px, #f6f2ea 4px, #f6f2ea 8px); }
 #matrix td.gift { background: var(--green-light); font-size: 1.05rem; }
-#matrix td.hidden { background: #efe9f5; color: #a99bbb; }
 #matrix td.total { background: none; }
 #matrix tbody tr:hover th.row, #matrix tbody tr:hover td.total { color: var(--red); }
 #matrix tfoot th, #matrix tfoot td { padding-top: .6rem; }
