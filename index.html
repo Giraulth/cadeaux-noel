@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 Cadeaux de Noël en famille</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<header>
+  <h1>🎄 Cadeaux de Noël</h1>
+  <p class="sub">Qui offre à qui ? Pas de liste de cadeaux ici, la surprise reste entière 🤫</p>
+</header>
+
+<main>
+  <section class="card" id="progress-card">
+    <div class="progress-head">
+      <h2>🎁 Tout le monde a un cadeau ?</h2>
+      <span id="progress-label"></span>
+    </div>
+    <div class="bar"><div id="progress-bar"></div></div>
+    <p id="missing" class="missing"></p>
+  </section>
+
+  <section class="card">
+    <h2>👨‍👩‍👧‍👦 La famille</h2>
+    <form id="add-person" class="row">
+      <input id="person-name" type="text" placeholder="Prénom" maxlength="30" autocomplete="off" required>
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="people" class="chips"></ul>
+  </section>
+
+  <section class="card">
+    <h2>✍️ Ajouter un cadeau</h2>
+    <form id="add-gift">
+      <p class="label">Qui offre ? <small>(plusieurs si c'est un cadeau commun)</small></p>
+      <div id="givers" class="pick"></div>
+      <p class="label">À qui ?</p>
+      <div id="recipient" class="pick"></div>
+      <p id="gift-error" class="error"></p>
+      <button type="submit" class="big">Ajouter le cadeau 🎁</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="progress-head">
+      <h2>📋 Qui offre à qui</h2>
+      <label class="me">Je suis
+        <select id="me"><option value="">— personne —</option></select>
+      </label>
+    </div>
+    <p class="hint" id="me-hint">Choisis ton prénom pour cacher qui t'offre quelque chose 🙈</p>
+    <ul id="gifts" class="gifts"></ul>
+  </section>
+
+  <section class="card">
+    <h2>📊 Récap par personne</h2>
+    <table id="recap">
+      <thead><tr><th>Personne</th><th>Reçoit</th><th>Offre à</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>🔗 Partager avec la famille</h2>
+    <p class="hint">Tout est enregistré dans ce navigateur et dans l'adresse de la page. Pour partager la liste à jour, copie le lien et envoie-le sur le groupe de la famille.</p>
+    <div class="row">
+      <button id="share" class="big">Copier le lien</button>
+      <button id="reset" class="danger">Tout effacer</button>
+    </div>
+    <p id="share-msg" class="ok"></p>
+  </section>
+</main>
+
+<footer>Joyeux Noël ✨</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
