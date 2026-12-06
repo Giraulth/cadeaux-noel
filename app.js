@@ -1,7 +1,7 @@
 (() => {
   // ⚙️ Adresse de la Realtime Database Firebase (page « Realtime Database » de la console).
   // Laisser vide pour fonctionner sans base (sauvegarde dans le navigateur + lien à partager).
-  const DB_URL = '';
+  const DB_URL = 'https://xmas-family-default-rtdb.europe-west1.firebasedatabase.app';
 
   const STORE = 'cadeaux-noel-v2';
   const ME_STORE = 'cadeaux-noel-me';
